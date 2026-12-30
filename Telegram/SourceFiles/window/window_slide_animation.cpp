@@ -6,6 +6,7 @@ For license and copyright information please follow this link:
 https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "window/window_slide_animation.h"
+#include "core/touchgram_config.h"
 #include "styles/style_basic.h"
 
 
@@ -199,10 +200,13 @@ void SlideAnimation::start() {
 		std::swap(_cacheUnder, _cacheOver);
 	}
 	const auto fromBottom = (_direction == SlideDirection::FromBottom);
-	const auto curve = fromBottom ? anim::easeOutQuint : transition();
+	const auto mobile = Touchgram::IsMobileMode();
+	const auto curve = (fromBottom || mobile)
+		? anim::easeOutQuint
+		: transition();
 	const auto duration = fromBottom
-		? (st::slideDuration * 2)
-		: st::slideDuration;
+		? (mobile ? crl::time(240) : (st::slideDuration * 2))
+		: (mobile ? crl::time(210) : st::slideDuration);
 	_animation.start(
 		[this] { animationCallback(); },
 		fromLeft ? 1. : 0.,

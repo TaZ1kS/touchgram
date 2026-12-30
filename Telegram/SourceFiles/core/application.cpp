@@ -26,6 +26,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "core/update_checker.h"
 #include "core/shortcuts.h"
 #include "core/sandbox.h"
+#include "core/touchgram_config.h"
+#include "ui/effects/animations.h"
 #include "core/local_url_handlers.h"
 #include "core/launcher.h"
 #include "core/proxy_rotation_manager.h"
@@ -108,6 +110,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <QtGui/QScreen>
 
 #include <ksandbox.h>
+
+#ifdef __GLIBC__
+#include <malloc.h>
+#endif // __GLIBC__
 
 namespace Core {
 namespace {
@@ -340,6 +346,7 @@ void Application::run() {
 	QCoreApplication::instance()->installTranslator(_translator.get());
 
 	style::StartManager(cScale());
+	Touchgram::ApplyInitialSettings();
 	Ui::Accessible::Init();
 	Ui::InitTextOptions();
 	Ui::StartCachedCorners();
@@ -1073,6 +1080,7 @@ void Application::checkLocalTime() {
 }
 
 void Application::handleAppActivated() {
+	Ui::Animations::Manager::SetBackgroundThrottled(false);
 	checkLocalTime();
 	if (_lastActiveWindow) {
 		_lastActiveWindow->updateIsActiveFocus();
@@ -1080,6 +1088,13 @@ void Application::handleAppActivated() {
 }
 
 void Application::handleAppDeactivated() {
+	if (Touchgram::EfficiencyMode()) {
+		Ui::Animations::Manager::SetBackgroundThrottled(true);
+		clearEmojiSourceImages();
+#ifdef __GLIBC__
+		malloc_trim(0);
+#endif // __GLIBC__
+	}
 	enumerateWindows([&](not_null<Window::Controller*> w) {
 		w->updateIsActiveBlur();
 	});
@@ -1298,7 +1313,7 @@ bool Application::openInternalUrl(const QString &url, QVariant context) {
 }
 
 QString Application::changelogLink() const {
-	const auto base = u"https://github.com/kukuruzka165/materialgram/commits"_q;
+	const auto base = u"https://github.com/TaZ1kS/touchgram/commits"_q;
 	return base;
 }
 

@@ -10,8 +10,8 @@ using "ui/widgets/widgets.style";
 using "chat_helpers/chat_helpers.style";
 using "boxes/boxes.style"; // UserpicButton
 
-windowMinWidth: 256px;
-windowMinHeight: 256px;
+windowMinWidth: 240px;
+windowMinHeight: 180px;
 windowDefaultWidth: 900px;
 windowDefaultHeight: 625px;
 windowBigDefaultWidth: 1024px;

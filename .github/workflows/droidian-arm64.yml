@@ -1,0 +1,92 @@
+name: Droidian ARM64
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Tag or branch to build'
+        type: string
+        required: true
+        default: 'main'
+      version:
+        description: 'Debian package version'
+        type: string
+        required: true
+        default: '7.3.1.1-touchgram1'
+
+jobs:
+  build-droidian-arm64:
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: write
+
+    steps:
+      - name: Resolve build metadata
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            REF="${{ github.event.inputs.ref }}"
+            VERSION="${{ github.event.inputs.version }}"
+          else
+            REF="${GITHUB_REF#refs/tags/}"
+            VERSION="${REF#v}-touchgram1"
+          fi
+          echo "BUILD_REF=$REF" >> "$GITHUB_ENV"
+          echo "DEB_VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Free up disk space
+        uses: jlumbroso/free-disk-space@ceedf095f4ec1a097402bc6bd80831f2e1a6fde6
+        with:
+          tool-cache: true
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
+          ref: ${{ env.BUILD_REF }}
+
+      - name: Install build dependencies (Debian/Ubuntu ARM64)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            cmake ninja-build pkg-config git python3 dpkg-dev \
+            qt6-base-dev qt6-base-private-dev qt6-svg-dev \
+            qt6-image-formats-plugins qt6-wayland-dev \
+            libglib2.0-dev libdbus-1-dev libgobject-introspection-dev \
+            libavcodec-dev libavformat-dev libavutil-dev libswresample-dev libswscale-dev \
+            libopenal-dev libopus-dev libssl-dev zlib1g-dev liblz4-dev \
+            libxcb1-dev libxcb-keysyms1-dev libxcb-icccm4-dev libxcb-image0-dev \
+            libxkbcommon-dev libwayland-dev wayland-protocols
+
+      - name: Configure and build Touchgram (ARM64)
+        run: |
+          cmake -B out -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX=/usr \
+            -DDESKTOP_APP_USE_PACKAGED=ON \
+            -DDESKTOP_APP_DISABLE_AUTOUPDATE=ON \
+            -DTDESKTOP_API_ID=${{ secrets.API_ID }} \
+            -DTDESKTOP_API_HASH=${{ secrets.API_HASH }}
+          cmake --build out --parallel "$(nproc)"
+          DESTDIR="$PWD/out/install" cmake --install out
+
+      - name: Package Droidian ARM64 .deb
+        run: |
+          chmod +x packaging/droidian/touchgram-droidian packaging/droidian/build-droidian-deb.sh
+          ./packaging/droidian/build-droidian-deb.sh out/install "${{ env.DEB_VERSION }}" arm64 out/deb
+
+      - name: Upload .deb artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: touchgram-droidian-arm64-${{ env.DEB_VERSION }}
+          path: out/deb/*.deb
+
+      - name: Attach .deb to Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: ${{ env.BUILD_REF }}
+          tag_name: ${{ env.BUILD_REF }}
+          files: out/deb/*.deb

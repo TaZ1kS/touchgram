@@ -36,7 +36,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/text/text_utilities.h"
 #include "ui/toast/toast.h"
 #include "ui/ui_utility.h"
+#include "core/touchgram_config.h"
 #include "window/window_connecting_widget.h"
+
+#include <QtGui/QTouchEvent>
 #include "window/window_top_bar_wrap.h"
 #include "window/notifications_manager.h"
 #include "window/window_saved_windows.h"
@@ -3108,6 +3111,93 @@ bool MainWidget::eventFilter(QObject *o, QEvent *e) {
 			if (const auto result = floatPlayerFilterWheelEvent(o, e)) {
 				return *result;
 			}
+		}
+	} else if ((e->type() == QEvent::TouchBegin
+			|| e->type() == QEvent::TouchUpdate
+			|| e->type() == QEvent::TouchEnd
+			|| e->type() == QEvent::TouchCancel)
+		&& Touchgram::IsMobileMode()
+		&& Touchgram::EdgeSwipeEnabled()
+		&& isOneColumn()
+		&& widget
+		&& (widget->window() == window())) {
+		const auto touch = static_cast<QTouchEvent*>(e);
+		const auto win = window();
+		const auto extractPoint = [&](std::optional<int> id)
+				-> std::optional<std::pair<int, QPoint>> {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+			const auto &pts = touch->points();
+			for (const auto &pt : pts) {
+				if (!id.has_value() || pt.id() == *id) {
+					return std::pair{ pt.id(), pt.globalPosition().toPoint() };
+				}
+			}
+#else
+			const auto &pts = touch->touchPoints();
+			for (const auto &pt : pts) {
+				if (!id.has_value() || pt.id() == *id) {
+					return std::pair{ pt.id(), pt.screenPos().toPoint() };
+				}
+			}
+#endif
+			return std::nullopt;
+		};
+		switch (e->type()) {
+		case QEvent::TouchBegin: {
+			if (const auto pt = extractPoint(std::nullopt)) {
+				const auto local = win->mapFromGlobal(pt->second);
+				const auto edgeWidth = style::ConvertScale(24);
+				if (local.x() >= 0 && local.x() <= edgeWidth) {
+					_edgeSwipeActive = true;
+					_edgeSwipeTriggered = false;
+					_edgeSwipeId = pt->first;
+					_edgeSwipeStart = pt->second;
+					_edgeSwipeStartTime = crl::now();
+				}
+			}
+		} break;
+		case QEvent::TouchUpdate: {
+			if (_edgeSwipeActive && !_edgeSwipeTriggered) {
+				if (const auto pt = extractPoint(_edgeSwipeId)) {
+					const auto diff = pt->second - _edgeSwipeStart;
+					const auto dx = diff.x();
+					const auto dy = std::abs(diff.y());
+					const auto elapsed = std::max<crl::time>(
+						1,
+						crl::now() - _edgeSwipeStartTime);
+					const auto velocityX = (dx * 1000.) / elapsed;
+					const auto threshold = style::ConvertScale(64);
+					const auto minFlick = style::ConvertScale(28);
+					if (dy > style::ConvertScale(40) && dx < dy) {
+						_edgeSwipeActive = false;
+					} else if (dx > dy * 1.35
+						&& (dx >= threshold || (dx >= minFlick && velocityX > 450.))) {
+						_edgeSwipeTriggered = true;
+						Touchgram::TriggerHapticFeedback();
+						if (_mainSection || _history->peer()) {
+							handleHistoryBack();
+						} else if (auto main = _controller->widget()) {
+							main->showMainMenu();
+						}
+						return true;
+					}
+				}
+			} else if (_edgeSwipeTriggered) {
+				return true;
+			}
+		} break;
+		case QEvent::TouchEnd:
+		case QEvent::TouchCancel: {
+			const auto consumed = _edgeSwipeTriggered;
+			_edgeSwipeActive = false;
+			_edgeSwipeTriggered = false;
+			_edgeSwipeId = -1;
+			if (consumed) {
+				return true;
+			}
+		} break;
+		default:
+			break;
 		}
 	}
 	return RpWidget::eventFilter(o, e);

@@ -38,7 +38,7 @@ namespace {
 rpl::producer<TextWithEntities> Text1() {
 	return tr::lng_materialgram_about_text1(
 		lt_features_link,
-		tr::lng_materialgram_about_github(tr::url(u"https://github.com/kukuruzka165/materialgram#features"_q)),
+		tr::lng_materialgram_about_github(tr::url(u"https://github.com/TaZ1kS/touchgram#features"_q)),
 		tr::marked);
 }
 
@@ -51,7 +51,7 @@ rpl::producer<TextWithEntities> Text2() {
 		lt_github_link,
 		rpl::single(tr::link(
 			"GitHub",
-			"https://github.com/kukuruzka165/materialgram")),
+			"https://github.com/TaZ1kS/touchgram")),
 		tr::marked);
 }
 
@@ -62,7 +62,7 @@ rpl::producer<TextWithEntities> Text3() {
 } // namespace
 
 void AboutBox(not_null<Ui::GenericBox*> box) {
-	box->setTitle(u"materialgram"_q);
+	box->setTitle(u"Touchgram"_q);
 
 	auto layout = box->verticalLayout();
 
@@ -104,7 +104,7 @@ void AboutBox(not_null<Ui::GenericBox*> box) {
 			box->getDelegate()->show(
 				Ui::MakeInformBox(
 					"The link to the current private alpha "
-					"version of materialgram was copied "
+					"version of Touchgram was copied "
 					"to the clipboard."));
 		} else {
 			File::OpenUrl(Core::App().changelogLink());

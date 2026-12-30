@@ -32,6 +32,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "core/application.h"
 #include "core/launcher.h"
 #include "core/sandbox.h"
+#include "core/touchgram_config.h"
 #include "chat_helpers/tabbed_panel.h"
 #include "dialogs/dialogs_entry.h"
 #include "dialogs/dialogs_widget.h"
@@ -383,6 +384,16 @@ void SetupExperimental(
 		std::vector<const char*> options;
 	};
 	const auto categories = std::vector<Category>{
+		{
+			u"Touchgram (Mobile & 144+ Hz)"_q,
+			{
+				Touchgram::kOptionMobileMode,
+				Touchgram::kOptionHighRefresh,
+				Touchgram::kOptionEfficiencyMode,
+				Touchgram::kOptionEdgeSwipe,
+				Touchgram::kOptionHaptics,
+			}
+		},
 		{
 			u"Chats"_q,
 			{

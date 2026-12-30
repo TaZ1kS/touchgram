@@ -1,0 +1,23 @@
+[Desktop Entry]
+Name=Touchgram
+Comment=Lightweight 144+ Hz touch-first Telegram client for Droidian & Linux mobile
+TryExec=touchgram
+Exec=touchgram -- %U
+Icon=io.github.taziks.touchgram
+Terminal=false
+StartupWMClass=touchgram
+Type=Application
+Categories=Chat;Network;InstantMessaging;Qt;
+MimeType=x-scheme-handler/tg;x-scheme-handler/tonsite;x-scheme-handler/ton;
+Keywords=tg;chat;im;messaging;messenger;telegram;droidian;mobile;
+Actions=quit;
+DBusActivatable=true
+SingleMainWindow=true
+X-GNOME-UsesNotifications=true
+X-GNOME-SingleWindow=true
+X-Purism-FormFactor=Workstation;Mobile;
+
+[Desktop Action quit]
+Exec=touchgram -quit
+Name=Quit Touchgram
+Icon=application-exit

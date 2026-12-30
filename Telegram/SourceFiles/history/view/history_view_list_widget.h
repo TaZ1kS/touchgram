@@ -36,6 +36,7 @@ class Show;
 class PopupMenu;
 class ChatTheme;
 class ElasticScroll;
+class TouchKineticEngine;
 struct ChatPaintContext;
 struct ChatPaintContextArgs;
 enum class TouchScrollState;
@@ -406,7 +407,6 @@ public:
 	void setChooseReportReason(Data::ReportInput reportInput);
 	void clearChooseReportReason();
 
-	void touchScrollUpdated(const QPoint &screenPos);
 	[[nodiscard]] rpl::producer<bool> touchMaybeSelectingValue() const;
 
 	[[nodiscard]] std::optional<int> skippedAtTop() const;
@@ -709,8 +709,6 @@ private:
 		Deselecting,
 	};
 
-	void onTouchSelect();
-	void onTouchScrollTimer();
 	void markReadMetricsStale();
 	void registerReadMetricsActivity();
 
@@ -763,10 +761,6 @@ private:
 
 	void showContextMenu(QContextMenuEvent *e, bool showFromTouch = false);
 	void reactionChosen(ChosenReaction reaction);
-
-	void touchResetSpeed();
-	void touchUpdateSpeed();
-	void touchDeaccelerate(int32 elapsed);
 
 	[[nodiscard]] int findItemIndexByY(int y) const;
 	[[nodiscard]] not_null<Element*> findItemByY(int y) const;
@@ -1091,28 +1085,19 @@ private:
 	mutable bool _lastInSelectionMode = false;
 	mutable Ui::Animations::Simple _inSelectionModeAnimation;
 
-	// scroll by touch support (at least Windows Surface tablets)
-	bool _touchScroll = false;
+	// Touch kinetic engine (144+ Hz phase-locked scrolling, swipe-to-reply,
+	// immediate long-press with haptics, multi-select drag, tap-to-stop).
 	bool _touchSelect = false;
-	bool _touchInProgress = false;
 	bool _horizontalScrollLocked = false;
-	QPoint _touchStart, _touchPrevPos, _touchPos;
+	bool _touchSwipeHapticFired = false;
 	rpl::variable<bool> _touchMaybeSelecting;
-	base::Timer _touchSelectTimer;
+	std::unique_ptr<Ui::TouchKineticEngine> _touchEngine;
 
 	Ui::DraggingScrollManager _selectScroll;
 
 	InfoTooltip _topToast;
 	AnchoredTooltip _hiddenSenderTooltip;
 
-	Ui::TouchScrollState _touchScrollState = Ui::TouchScrollState();
-	bool _touchPrevPosValid = false;
-	bool _touchWaitingAcceleration = false;
-	QPoint _touchSpeed;
-	crl::time _touchSpeedTime = 0;
-	crl::time _touchAccelerationTime = 0;
-	crl::time _touchTime = 0;
-	base::Timer _touchScrollTimer;
 	Ui::MiddleClickAutoscroll _middleClickAutoscroll;
 	MediaPreloader _mediaPreloader;
 

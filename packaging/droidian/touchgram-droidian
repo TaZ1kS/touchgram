@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Touchgram launcher wrapper for Droidian / Phosh mobile shells.
+export TOUCHGRAM_DROIDIAN="${TOUCHGRAM_DROIDIAN:-1}"
+export TOUCHGRAM_MOBILE="${TOUCHGRAM_MOBILE:-1}"
+
+if [[ -n "${WAYLAND_DISPLAY:-}" && -z "${QT_QPA_PLATFORM:-}" ]]; then
+    export QT_QPA_PLATFORM=wayland
+fi
+
+export QT_WAYLAND_DISABLE_WINDOWDECORATION="${QT_WAYLAND_DISABLE_WINDOWDECORATION:-1}"
+export QT_ENABLE_HIGHDPI_SCALING="${QT_ENABLE_HIGHDPI_SCALING:-1}"
+export QT_AUTO_SCREEN_SCALE_FACTOR="${QT_AUTO_SCREEN_SCALE_FACTOR:-1}"
+export QT_IM_MODULE="${QT_IM_MODULE:-wayland}"
+
+# Keep glibc memory footprint lean on mobile devices.
+export MALLOC_ARENA_MAX="${MALLOC_ARENA_MAX:-1}"
+
+exec /usr/bin/touchgram "$@"

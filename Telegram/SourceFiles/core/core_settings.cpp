@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "core/core_settings.h"
 
+#include "core/touchgram_config.h"
+
 #include "base/platform/base_platform_info.h"
 #include "calls/group/calls_group_common.h"
 #include "history/view/history_view_quick_action.h"
@@ -1799,7 +1801,7 @@ void Settings::resetOnLastLogout() {
 	_ivZoom = 0;
 	_recordVideoMessages = false;
 	_videoQuality = {};
-	_chatFiltersHorizontal = false;
+	_chatFiltersHorizontal = Touchgram::IsMobileMode();
 	_chatFiltersTabsMode = Ui::ChatsFiltersTabsMode::Default;
 	_pullToNextChannel = true;
 	_quickDialogAction = Dialogs::Ui::QuickDialogAction::Disabled;

@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "platform/linux/launcher_linux.h"
 
 #include "core/crash_reports.h"
+#include "core/touchgram_config.h"
 #include "core/update_checker.h"
 #include "platform/linux/update_install_linux.h"
 #include "webview/platform/linux/webview_linux_webkitgtk.h"
@@ -131,6 +132,18 @@ int Launcher::exec() {
 		if (*i == u"-webviewhelper"_q && std::distance(i, e) > 1) {
 			Webview::WebKitGTK::SetSocketPath((i + 1)->toStdString());
 			return Webview::WebKitGTK::Exec();
+		}
+	}
+
+	if (Touchgram::IsDroidian()) {
+		// Force native Wayland on Droidian/Phosh for 144+ Hz vsync, zero
+		// XWayland overhead, and native text-input-v3 OSK (Squeekboard).
+		if (qEnvironmentVariableIsSet("WAYLAND_DISPLAY")
+			&& !qEnvironmentVariableIsSet("QT_QPA_PLATFORM")) {
+			qputenv("QT_QPA_PLATFORM", "wayland");
+		}
+		if (!qEnvironmentVariableIsSet("QT_WAYLAND_DISABLE_WINDOWDECORATION")) {
+			qputenv("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1");
 		}
 	}
 

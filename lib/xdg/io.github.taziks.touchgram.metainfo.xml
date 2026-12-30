@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component type="desktop-application">
+    <id>io.github.taziks.touchgram</id>
+    <metadata_license>CC0-1.0</metadata_license>
+    <project_license>GPL-3.0</project_license>
+    <name>Touchgram</name>
+    <summary>Lightweight 144+ Hz touch-first Telegram client for Droidian</summary>
+    <description>
+        <p>Touchgram is a mobile-focused fork of materialgram and Telegram Desktop built for Droidian and Phosh Linux phones. It features a phase-locked 144+ Hz animation scheduler, a sub-pixel kinetic touch engine with edge swipe navigation and feedbackd haptics, single-column phone layout, and aggressive background power/RAM efficiency.</p>
+    </description>
+    <categories>
+        <category>Network</category>
+        <category>InstantMessaging</category>
+    </categories>
+    <developer id="io.github.taziks">
+        <name>TaZ1kS</name>
+    </developer>
+    <url type="homepage">https://github.com/TaZ1kS/touchgram</url>
+    <url type="bugtracker">https://github.com/TaZ1kS/touchgram/issues</url>
+    <keywords>
+        <keyword>tg</keyword>
+        <keyword>telegram</keyword>
+        <keyword>touchgram</keyword>
+        <keyword>droidian</keyword>
+        <keyword>phosh</keyword>
+        <keyword>mobile</keyword>
+        <keyword>messenger</keyword>
+        <keyword>chat</keyword>
+    </keywords>
+    <requires>
+        <display_length compare="ge">320</display_length>
+        <internet>always</internet>
+    </requires>
+    <recommends>
+        <control>touch</control>
+        <control>pointing</control>
+        <control>keyboard</control>
+    </recommends>
+    <supports>
+        <control>touch</control>
+        <control>pointing</control>
+        <control>keyboard</control>
+    </supports>
+    <content_rating type="oars-1.1">
+        <content_attribute id="social-chat">intense</content_attribute>
+        <content_attribute id="social-audio">intense</content_attribute>
+        <content_attribute id="social-contacts">intense</content_attribute>
+        <content_attribute id="money-purchasing">intense</content_attribute>
+        <content_attribute id="money-advertising">moderate</content_attribute>
+    </content_rating>
+    <launchable type="desktop-id">io.github.taziks.touchgram.desktop</launchable>
+    <provides>
+        <binary>touchgram</binary>
+        <dbus type="session">io.github.taziks.touchgram</dbus>
+        <mediatype>x-scheme-handler/tg</mediatype>
+        <mediatype>x-scheme-handler/tonsite</mediatype>
+        <mediatype>x-scheme-handler/ton</mediatype>
+    </provides>
+</component>

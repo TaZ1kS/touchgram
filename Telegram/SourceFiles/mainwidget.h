@@ -384,6 +384,12 @@ private:
 	struct SettingBackground;
 	std::unique_ptr<SettingBackground> _background;
 
+	bool _edgeSwipeActive = false;
+	bool _edgeSwipeTriggered = false;
+	int _edgeSwipeId = -1;
+	QPoint _edgeSwipeStart;
+	crl::time _edgeSwipeStartTime = 0;
+
 	// _changelogs depends on _data, subscribes on chats loading event.
 	const std::unique_ptr<Core::Changelogs> _changelogs;
 
