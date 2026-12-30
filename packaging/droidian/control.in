@@ -4,7 +4,7 @@ Section: net
 Priority: optional
 Architecture: @ARCH@
 Maintainer: TaZ1kS <vejmat30@gmail.com>
-Depends: libc6 (>= 2.36), libstdc++6, libglib2.0-0, feedbackd | default-dbus-session-bus, qt6-wayland | libqt5waylandclient5
+Depends: @DEPENDS@
 Recommends: feedbackd, squeekboard | phosh-osk-stub
 Homepage: https://github.com/TaZ1kS/touchgram
 Description: Lightweight 144+ Hz touch-first Telegram client for Droidian

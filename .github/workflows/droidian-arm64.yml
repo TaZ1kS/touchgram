@@ -47,38 +47,40 @@ jobs:
           submodules: recursive
           ref: ${{ env.BUILD_REF }}
 
-      - name: Install build dependencies (Debian/Ubuntu ARM64)
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            cmake ninja-build pkg-config git python3 dpkg-dev \
-            qt6-base-dev qt6-base-private-dev qt6-svg-dev \
-            qt6-image-formats-plugins qt6-wayland-dev \
-            libglib2.0-dev libdbus-1-dev libgobject-introspection-dev \
-            libavcodec-dev libavformat-dev libavutil-dev libswresample-dev libswscale-dev \
-            libopenal-dev libopus-dev libssl-dev zlib1g-dev liblz4-dev \
-            libxcb1-dev libxcb-keysyms1-dev libxcb-icccm4-dev libxcb-image0-dev \
-            libxkbcommon-dev libwayland-dev wayland-protocols
+      - name: Cache compiled ARM64 upstream dependencies
+        uses: actions/cache@v4
+        with:
+          path: .deps-prefix
+          key: touchgram-arm64-deps-v1-trixie
 
-      - name: Configure and build Touchgram (ARM64)
-        run: |
-          cmake -B out -G Ninja \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_INSTALL_PREFIX=/usr \
-            -DDESKTOP_APP_USE_PACKAGED=ON \
-            -DDESKTOP_APP_DISABLE_AUTOUPDATE=ON \
-            -DTDESKTOP_API_ID=${{ secrets.API_ID }} \
-            -DTDESKTOP_API_HASH=${{ secrets.API_HASH }}
-          cmake --build out --parallel "$(nproc)"
-          DESTDIR="$PWD/out/install" cmake --install out
+      - name: Cache ccache
+        uses: actions/cache@v4
+        with:
+          path: .ccache
+          key: touchgram-arm64-ccache-${{ github.sha }}
+          restore-keys: |
+            touchgram-arm64-ccache-
 
-      - name: Package Droidian ARM64 .deb
+      - name: Build Touchgram .deb in Debian Trixie ARM64 container
+        env:
+          TDESKTOP_API_ID: ${{ secrets.API_ID || '611335' }}
+          TDESKTOP_API_HASH: ${{ secrets.API_HASH || 'd524b414d21f4d37f08684c1df41ac9c' }}
         run: |
-          chmod +x packaging/droidian/touchgram-droidian packaging/droidian/build-droidian-deb.sh
-          ./packaging/droidian/build-droidian-deb.sh out/install "${{ env.DEB_VERSION }}" arm64 out/deb
+          mkdir -p "$PWD/.deps-prefix" "$PWD/.ccache"
+          chmod +x packaging/droidian/ci-build-arm64.sh packaging/droidian/build-droidian-deb.sh packaging/droidian/touchgram-droidian
+          docker run --rm \
+            -v "$PWD:/work" \
+            -v "$PWD/.deps-prefix:/deps-prefix" \
+            -v "$PWD/.ccache:/ccache" \
+            -e TDESKTOP_API_ID \
+            -e TDESKTOP_API_HASH \
+            -e DEB_VERSION \
+            -w /work \
+            debian:trixie \
+            bash /work/packaging/droidian/ci-build-arm64.sh
 
       - name: Upload .deb artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v4
         with:
           name: touchgram-droidian-arm64-${{ env.DEB_VERSION }}
           path: out/deb/*.deb
