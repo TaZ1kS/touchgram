@@ -13,7 +13,7 @@ export CCACHE_MAXSIZE="${CCACHE_MAXSIZE:-6G}"
 export DEPS_PREFIX="${DEPS_PREFIX:-/deps-prefix}"
 export WORK_DIR="${WORK_DIR:-/work}"
 export DEB_VERSION="${DEB_VERSION:-7.3.1.1-touchgram1}"
-export NPROC="$(nproc)"
+export NPROC="${NPROC:-$(nproc)}"
 
 mkdir -p "$DEPS_PREFIX" "$CCACHE_DIR" /tmp/deps-src
 
@@ -24,6 +24,7 @@ echo "Arch: $(dpkg --print-architecture), CPUs: $NPROC, Version: $DEB_VERSION"
 apt-get update
 BASE_PKGS=(
     build-essential cmake ninja-build pkg-config git python3 dpkg-dev
+    autoconf automake libtool
     ccache lld gperf curl wget ca-certificates file binutils
     qt6-base-dev qt6-base-private-dev qt6-declarative-dev qt6-svg-dev
     qt6-wayland-dev qt6-image-formats-plugins qt6-5compat-dev
@@ -159,6 +160,8 @@ if [[ ! -f "$DEPS_PREFIX/.built-tdesktop_rust" ]]; then
     if [[ -f /tmp/deps-src/patches/wallet-engine.patch ]]; then
         git -C /tmp/deps-src/wallet-engine apply /tmp/deps-src/patches/wallet-engine.patch
     fi
+    # Unpin yanked serde = "=1.0.229" so cargo resolves an available 1.0.x release.
+    find /tmp/deps-src/wallet-engine -name Cargo.toml -exec sed -i 's/"=1\.0\.229"/"^1.0"/g' {} +
 
     cargo new --lib --vcs none /tmp/deps-src/tdesktop_rust
     pushd /tmp/deps-src/tdesktop_rust >/dev/null
@@ -175,7 +178,7 @@ if [[ ! -f "$DEPS_PREFIX/.built-tdesktop_rust" ]]; then
     mkdir -p "$DEPS_PREFIX/lib" "$DEPS_PREFIX/include/tlottie" "$DEPS_PREFIX/include/wallet_engine"
     objcopy --strip-debug target/release/libtdesktop_rust.a "$DEPS_PREFIX/lib/libtdesktop_rust.a"
     cp ../tlottie/include/tlottie.h "$DEPS_PREFIX/include/tlottie/tlottie.h"
-    cargo run --manifest-path ../wallet-engine/bindgen/cpp/bindgen/Cargo.toml --locked -- \
+    cargo run --manifest-path ../wallet-engine/bindgen/cpp/bindgen/Cargo.toml -- \
         --library --out-dir "$DEPS_PREFIX/include/wallet_engine" \
         target/release/libtdesktop_rust.so
     popd >/dev/null
@@ -204,6 +207,31 @@ if [[ ! -f "$DEPS_PREFIX/.built-tg_owt" ]]; then
     touch "$DEPS_PREFIX/.built-tg_owt"
 else
     echo "[cached] tg_owt"
+fi
+
+if [[ ! -f "$DEPS_PREFIX/.built-rnnoise" ]]; then
+    echo "=== Building rnnoise v0.2 ==="
+    rm -rf /tmp/deps-src/rnnoise
+    git clone -b v0.2 --depth=1 https://github.com/xiph/rnnoise.git /tmp/deps-src/rnnoise
+    # Upstream ARM64 NEON fix (matches snap/snapcraft.yaml).
+    sed -i 's/os_support.h/common.h/g;s/OPUS_CLEAR/RNN_CLEAR/g' \
+        /tmp/deps-src/rnnoise/src/vec.h \
+        /tmp/deps-src/rnnoise/src/vec_neon.h
+    pushd /tmp/deps-src/rnnoise >/dev/null
+    ./autogen.sh
+    ./configure \
+        --prefix="$DEPS_PREFIX" \
+        --disable-shared \
+        --disable-examples \
+        --disable-doc \
+        CFLAGS="-fPIC -O2"
+    make -j"$NPROC"
+    make install
+    popd >/dev/null
+    rm -rf /tmp/deps-src/rnnoise
+    touch "$DEPS_PREFIX/.built-rnnoise"
+else
+    echo "[cached] rnnoise"
 fi
 
 rm -rf /tmp/deps-src
