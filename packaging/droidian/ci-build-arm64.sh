@@ -45,7 +45,7 @@ BASE_PKGS=(
     libxcb-randr0-dev libxcb-sync-dev libxcb-xkb-dev
     libxkbcommon-dev libxkbcommon-x11-dev libxcomposite-dev
     libxdamage-dev libxrandr-dev libxtst-dev libxv-dev
-    libwayland-dev wayland-protocols libdrm-dev
+    libwayland-dev wayland-protocols libdrm-dev libgbm-dev libegl-dev libgl-dev
 )
 OPTIONAL_PKGS=(
     qt6-wayland-private-dev
