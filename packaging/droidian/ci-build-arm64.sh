@@ -196,9 +196,12 @@ if [[ ! -f "$DEPS_PREFIX/.built-tg_owt" ]]; then
     git -C /tmp/deps-src/tg_owt fetch --depth=1 origin 07fb35bc33b3e79125a1beab7690e830f183f5d8
     git -C /tmp/deps-src/tg_owt reset --hard FETCH_HEAD
     git -C /tmp/deps-src/tg_owt submodule update --init --recursive --depth=1
+    # Debian Trixie's libabsl-dev exposes absl::debian7::string_view instead of std::string_view,
+    # which breaks tg_owt compilation; force tg_owt to use its bundled third_party/abseil-cpp.
     cmake -S /tmp/deps-src/tg_owt -B /tmp/deps-src/tg_owt/build -G Ninja \
         -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_INSTALL_PREFIX="$DEPS_PREFIX" \
+        -DCMAKE_DISABLE_FIND_PACKAGE_absl=ON \
         -DTG_OWT_DLOPEN_PIPEWIRE=ON \
         -DBUILD_SHARED_LIBS=OFF
     cmake --build /tmp/deps-src/tg_owt/build --parallel "$NPROC"
