@@ -47,8 +47,9 @@ jobs:
           submodules: recursive
           ref: ${{ env.BUILD_REF }}
 
-      - name: Cache compiled ARM64 upstream dependencies
-        uses: actions/cache@v4
+      - name: Restore compiled ARM64 upstream dependencies
+        id: deps-cache
+        uses: actions/cache/restore@v4
         with:
           path: .deps-prefix
           key: touchgram-arm64-deps-v1-trixie
@@ -78,6 +79,21 @@ jobs:
             -w /work \
             debian:trixie \
             bash /work/packaging/droidian/ci-build-arm64.sh
+
+      - name: Check if compiled ARM64 dependencies are ready to cache
+        id: deps-ready
+        if: always() && !cancelled() && steps.deps-cache.outputs.cache-hit != 'true'
+        run: |
+          if [ -f .deps-prefix/.built-ada ] && [ -f .deps-prefix/.built-tde2e ] && [ -f .deps-prefix/.built-tdesktop_rust ] && [ -f .deps-prefix/.built-tg_owt ] && [ -f .deps-prefix/.built-rnnoise ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Save compiled ARM64 upstream dependencies
+        if: always() && steps.deps-ready.outputs.ready == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .deps-prefix
+          key: touchgram-arm64-deps-v1-trixie
 
       - name: Upload .deb artifact
         uses: actions/upload-artifact@v4

@@ -34,7 +34,8 @@ BASE_PKGS=(
     libswresample-dev libswscale-dev
     libopenal-dev libopus-dev libvpx-dev libdav1d-dev
     libpulse-dev libpipewire-0.3-dev libasound2-dev
-    libssl-dev zlib1g-dev libminizip-dev liblz4-dev libxxhash-dev
+    libssl-dev zlib1g-dev libminizip-dev liblz4-dev liblzma-dev libxxhash-dev
+    libpango1.0-dev libcairo2-dev
     libhunspell-dev libboost-regex-dev libjpeg-dev libwebp-dev
     libavif-dev libheif-dev libjxl-dev libprotobuf-dev libabsl-dev
     libqrcodegencpp-dev libexpected-dev librange-v3-dev
