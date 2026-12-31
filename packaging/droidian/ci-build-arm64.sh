@@ -27,7 +27,7 @@ BASE_PKGS=(
     autoconf automake libtool
     ccache lld gperf curl wget ca-certificates file binutils
     qt6-base-dev qt6-base-private-dev qt6-declarative-dev qt6-svg-dev
-    qt6-wayland-dev qt6-image-formats-plugins qt6-5compat-dev
+    qt6-wayland-dev qt6-image-formats-plugins qt6-5compat-dev qt6-shader-baker
     libkf6coreaddons-dev
     libglib2.0-dev libdbus-1-dev gobject-introspection libglibmm-2.68-dev
     libavcodec-dev libavfilter-dev libavformat-dev libavutil-dev
@@ -242,6 +242,7 @@ rm -rf /tmp/deps-src
 
 # 4. Configure, build, and install Touchgram.
 cd "$WORK_DIR"
+export PATH="/usr/lib/qt6/bin:$PATH"
 echo "=== Configuring Touchgram ==="
 cmake -B out -G Ninja \
     -DCMAKE_BUILD_TYPE=Release \
